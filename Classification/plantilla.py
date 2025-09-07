@@ -23,9 +23,9 @@ y = data_set.iloc[:, 4].values
 x_train, x_test, y_train, y_test = train_test_split(x, y, test_size = 0.25, random_state = 0)
 
 # Escalado de variables
-# sc = StandardScaler()
-# x_train = sc.fit_transform(x_train)
-# x_test = sc.transform(x_test)
+sc = StandardScaler()
+x_train = sc.fit_transform(x_train)
+x_test = sc.transform(x_test)
 
 # Ajustar modelo clasificador
 
@@ -41,17 +41,20 @@ print(accuracy)  # Muestra la precisión del modelo
 
 # Visualización de los resultados en el conjunto de entrenamiento
 x_set, y_set = sc.inverse_transform(x_train), y_train  # Inversa para visualizar en la escala original
-x1, x2 = np.meshgrid(np.arange(start = x_set[:, 0].min() - 1, stop = x_set[:, 0].max() + 1, step = 0.5),
-                     np.arange(start = x_set[:, 1].min() - 1, stop = x_set[:, 1].max() + 1, step = 0.5))
-# Limita el rango alrededor de tus datos
-# x1, x2 = np.meshgrid(np.linspace(x_set[:, 0].min() - 1, x_set[:, 0].max() + 1, 100),
-#                      np.linspace(x_set[:, 1].min() - 1, x_set[:, 1].max() + 1, 100))
-plt.contourf(x1, x2, classifier.predict(sc.transform(np.array([x1.ravel(), x2.ravel()]).T)).reshape(x1.shape),
-             alpha = 0.75, cmap = ListedColormap(('red', 'green')))
+x1_arange = np.arange(start = x_set[:, 0].min() - 1, stop = x_set[:, 0].max() + 1, step = 1)
+x2_arange = np.arange(start = x_set[:, 1].min() - 1, stop = x_set[:, 1].max() + 1, step = 500)
+x1, x2 = np.meshgrid(x1_arange, x2_arange)
+x1_points = x1.ravel()
+x2_points = x2.ravel()
+grid_points = np.array([x1_points, x2_points]).T
+grid_points_transformated = sc.transform(grid_points)
+y_pred = classifier.predict(grid_points_transformated).reshape(x1.shape)
+plt.contourf(x1, x2, y_pred, alpha = 0.50, cmap = ListedColormap(('red', 'green')))
 plt.xlim(x1.min(), x1.max())
 plt.ylim(x2.min(), x2.max())
 for i, j in enumerate(np.unique(y_set)):
-    plt.scatter(x_set[y_set == j, 0], x_set[y_set == j, 1], c = ListedColormap(('red', 'green'))(i), label = j)
+    plt.scatter(x_set[y_set == j, 0], x_set[y_set == j, 1], 
+           color = ['red', 'green'][i], label = j, s=40)
 plt.title('Clasificador (Conjunto de Entrenamiento)')
 plt.xlabel('Edad')
 plt.ylabel('Sueldo')
@@ -60,18 +63,26 @@ plt.show()
 
 # Visualización de los resultados en el conjunto de prueba
 x_set, y_set = sc.inverse_transform(x_test), y_test  # Inversa para visualizar en la escala original
-x1, x2 = np.meshgrid(np.arange(start = x_set[:, 0].min() - 1, stop = x_set[:, 0].max() + 1, step = 0.5),
-                     np.arange(start = x_set[:, 1].min() - 1, stop = x_set[:, 1].max() + 1, step = 0.5))
-plt.contourf(x1, x2, classifier.predict(sc.transform(np.array([x1.ravel(), x2.ravel()]).T)).reshape(x1.shape),
-             alpha = 0.75, cmap = ListedColormap(('red', 'green')))
+x1_arange = np.arange(start = x_set[:, 0].min() - 1, stop = x_set[:, 0].max() + 1, step = 1)
+x2_arange = np.arange(start = x_set[:, 1].min() - 1, stop = x_set[:, 1].max() + 1, step = 500)
+x1, x2 = np.meshgrid(x1_arange, x2_arange)
+x1_points = x1.ravel()
+x2_points = x2.ravel()
+grid_points = np.array([x1_points, x2_points]).T
+grid_points_transformated = sc.transform(grid_points)
+y_pred = classifier.predict(grid_points_transformated).reshape(x1.shape)
+plt.contourf(x1, x2, y_pred, alpha = 0.50, cmap = ListedColormap(('red', 'green')))
 plt.xlim(x1.min(), x1.max())
 plt.ylim(x2.min(), x2.max())
 for i, j in enumerate(np.unique(y_set)):
-    plt.scatter(x_set[y_set == j, 0], x_set[y_set == j, 1], c = ListedColormap(('red', 'green'))(i), label = j)
-plt.title('Clasificador (Conjunto de Prueba)')
+    plt.scatter(x_set[y_set == j, 0], x_set[y_set == j, 1], 
+           color = ['red', 'green'][i], label = j, s=40)
+plt.title('Clasificador (Conjunto de Entrenamiento)')
 plt.xlabel('Edad')
-plt.ylabel('Salario Estimado')
+plt.ylabel('Sueldo')
 plt.legend()
 plt.show()
+
+
 
 
