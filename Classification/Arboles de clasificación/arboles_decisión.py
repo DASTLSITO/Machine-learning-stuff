@@ -16,8 +16,7 @@ import numpy as np
 # Importar el data set
 data_set = pd.read_csv("Social_Network_Ads.csv")
 x = data_set.iloc[:, 0:2].values
-y = data_set.iloc[:, 2].values
-
+y = data_set.iloc[:, -1].values
 
 # Dividir el data set en conjunto de entrenamiento y conjunto de testing
 x_train, x_test, y_train, y_test = train_test_split(x, y, test_size = 0.25, random_state = 0)

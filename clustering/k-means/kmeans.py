@@ -15,7 +15,10 @@ import numpy as np
 
 # Importar el data set
 data_set = pd.read_csv("Mall_Customers.csv")
-x = data_set.iloc[:, 3:5].values
+#x = data_set[["Annual Income (k$)","Spending Score (1-100)"]].values
+#print(x)
+
+x = data_set.loc[:,"Annual Income (k$)":"Spending Score (1-100)"].values
 
 
 
@@ -47,5 +50,5 @@ plt.scatter(kmeans.cluster_centers_[:, 0], kmeans.cluster_centers_[:, 1], s = 30
 plt.title("Cluster de clientes")
 plt.xlabel("Ingresos anuales (En miles de $)")
 plt.ylabel("Puntiación de gastos (1-100)")
-#plt.legend()
+plt.legend()
 plt.show
